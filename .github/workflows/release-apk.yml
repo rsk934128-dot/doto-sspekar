@@ -1,0 +1,153 @@
+name: Release Android APK
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+      release_title:
+        description: "Release title"
+        required: false
+        default: "Dual Speaker APK Release"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build & Publish APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+
+      - name: Resolve release metadata
+        id: meta
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ github.event.inputs.release_tag }}"
+            TITLE="${{ github.event.inputs.release_title }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+            TITLE="Dual Speaker ${TAG}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "title=${TITLE}" >> "$GITHUB_OUTPUT"
+
+      - name: Configure Gradle command
+        id: gradle_cmd
+        shell: bash
+        run: |
+          if [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
+            echo "cmd=./gradlew" >> "$GITHUB_OUTPUT"
+          else
+            echo "cmd=gradle" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Ensure debug keystore exists
+        shell: bash
+        run: |
+          if [ ! -f "debug.keystore" ]; then
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Detect release signing secrets
+        id: signing
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "${GITHUB_WORKSPACE}/my-upload-key.jks"
+            echo "has_release_key=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_release_key=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build signed Release APK
+        if: steps.signing.outputs.has_release_key == 'true'
+        shell: bash
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          ${{ steps.gradle_cmd.outputs.cmd }} :app:assembleRelease --no-daemon --stacktrace
+          mkdir -p dist
+          APK_SRC="app/build/outputs/apk/release/app-release.apk"
+          APK_OUT="dist/DualSpeaker-${{ steps.meta.outputs.tag }}.apk"
+          cp "$APK_SRC" "$APK_OUT"
+          (cd dist && sha256sum "$(basename "$APK_OUT")" > "$(basename "$APK_OUT").sha256")
+          echo "apk_type=Signed Release APK" >> "$GITHUB_ENV"
+
+      - name: Build installable Debug APK (no release keystore secrets set)
+        if: steps.signing.outputs.has_release_key != 'true'
+        shell: bash
+        run: |
+          ${{ steps.gradle_cmd.outputs.cmd }} :app:assembleDebug --no-daemon --stacktrace
+          mkdir -p dist
+          APK_SRC="app/build/outputs/apk/debug/app-debug.apk"
+          APK_OUT="dist/DualSpeaker-${{ steps.meta.outputs.tag }}-debug.apk"
+          cp "$APK_SRC" "$APK_OUT"
+          (cd dist && sha256sum "$(basename "$APK_OUT")" > "$(basename "$APK_OUT").sha256")
+          echo "apk_type=Debug APK (add KEYSTORE_BASE64, STORE_PASSWORD, KEY_PASSWORD secrets for signed release APK)" >> "$GITHUB_ENV"
+
+      - name: Upload APK build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DualSpeaker-${{ steps.meta.outputs.tag }}
+          path: dist/*
+          retention-days: 30
+
+      - name: Create GitHub Release and attach APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: ${{ steps.meta.outputs.title }}
+          generate_release_notes: true
+          body: |
+            ## দ্বৈত স্পিকার (Dual Speaker) — ${{ steps.meta.outputs.tag }}
+
+            - **Build Type:** ${{ env.apk_type }}
+            - **Package ID:** `com.aistudio.dualspeaker.kvrnmx`
+            - **Min Android:** 7.0 (API 24)
+
+            নিচে attached `.apk` ফাইলটি ডাউনলোড করে ফোনে ইনস্টল করুন। ফোনের সাথে ইনস্টলেশন মিলিয়ে নিতে `.sha256` চেকসাম ফাইলটিও যুক্ত করা হয়েছে।
+          files: dist/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Cleanup temporary keystore
+        if: always()
+        shell: bash
+        run: |
+          rm -f "${GITHUB_WORKSPACE}/my-upload-key.jks"

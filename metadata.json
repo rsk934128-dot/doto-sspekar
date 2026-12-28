@@ -1,0 +1,6 @@
+{
+  "name": "দ্বৈত স্পিকার",
+  "description": "ফোন কল রিসিভ হলে উপরের ইয়ারপিস ও নিচের স্পিকার স্বয়ংক্রিয়ভাবে স্মার্ট রাউটিং করে ও দুই স্পিকারের স্টেরিও টেস্ট করার অ্যাপ।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

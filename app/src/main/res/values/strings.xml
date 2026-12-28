@@ -1,0 +1,171 @@
+<resources>
+    <string name="app_name">দ্বৈত স্পিকার</string>
+    <string name="app_tagline">কল রিসিভ হলেই স্মার্ট স্পিকার রাউটিং</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">নিয়ন্ত্রণ</string>
+    <string name="nav_test">টেস্ট ও ডায়াগনস্টিকস</string>
+
+    <!-- Status / Call states -->
+    <string name="status_service_active">অটো মনিটরিং চালু</string>
+    <string name="status_service_paused">অটো মনিটরিং বন্ধ</string>
+    <string name="status_call_idle">কল নেই (প্রস্তুত)</string>
+    <string name="status_call_ringing">ইনকামিং কল আসছে</string>
+    <string name="status_call_active">কল চালু আছে</string>
+    <string name="status_top_earpiece">উপরের ইয়ারপিস</string>
+    <string name="status_bottom_speaker">নিচের স্পিকার</string>
+    <string name="status_both_active">দুই স্পিকার প্রস্তুত</string>
+
+    <!-- Routing modes -->
+    <string name="mode_section_title">কল রাউটিং মোড</string>
+    <string name="mode_smart_title">স্মার্ট অটো (প্রোক্সিমিটি)</string>
+    <string name="mode_smart_desc">কানে নিলে ইয়ারপিস, সরালে নিচের স্পিকার — দুই স্পিকার স্বাভাবিকভাবে কাজ করবে</string>
+    <string name="mode_speaker_title">অটো লাউডস্পিকার</string>
+    <string name="mode_speaker_desc">কল রিসিভ করলেই স্বয়ংক্রিয়ভাবে লাউডস্পিকার চালু হবে</string>
+    <string name="mode_earpiece_title">স্বাভাবিক ইয়ারপিস</string>
+    <string name="mode_earpiece_desc">উপরের ইয়ারপিসে পরিষ্কার ও স্বাভাবিক ভয়েস কল রাউটিং</string>
+    <string name="mode_standby_title">ম্যানুয়াল মোড</string>
+    <string name="mode_standby_desc">শুধু কল মনিটর করবে, স্পিকার নিজে পরিবর্তন করবে না</string>
+
+    <!-- Controls -->
+    <string name="control_master_on">বন্ধ করুন</string>
+    <string name="control_master_off">চালু করুন</string>
+    <string name="control_volume_title">আলাদা কল ভলিউম প্রিসেট</string>
+    <string name="control_earpiece_volume">ইয়ারপিস ভলিউম</string>
+    <string name="control_speaker_volume">লাউডস্পিকার ভলিউম</string>
+    <string name="control_proximity_delay_title">প্রোক্সিমিটি সুইচিং ডিলে</string>
+    <string name="control_proximity_delay_desc">হাত লাগলে বারবার হঠাৎ স্পিকার বদলানো বন্ধ রাখবে</string>
+    <string name="control_auto_restore_title">কল শেষে স্বাভাবিক অবস্থায় ফেরান</string>
+    <string name="control_auto_restore_desc">কল কেটে গেলে স্পিকার ও ভলিউম আগের অবস্থায় ফিরিয়ে নেবে</string>
+    <string name="control_headset_respect_title">হেডসেট / ব্লুটুথ থাকলে অগ্রাধিকার</string>
+    <string name="control_headset_respect_desc">ব্লুটুথ বা তারযুক্ত হেডফোন লাগানো থাকলে জোর করে স্পিকার চালু করবে না</string>
+    <string name="control_boost_on_answer_title">কল ধরলে ভলিউম প্রিসেট চালু</string>
+    <string name="control_boost_on_answer_desc">ইয়ারপিস বা স্পিকারে বদলালেই নির্ধারিত ভলিউম সেট করবে</string>
+    <string name="control_flip_speaker_title">ফোন উল্টো রাখলে লাউডস্পিকার</string>
+    <string name="control_flip_speaker_desc">কল চলাকালীন স্ক্রিন নিচে করে রাখলে অটো লাউডস্পিকার চালু হবে</string>
+    <string name="control_auto_route_badge">ব্লুটুথ/হেডসেট লাইভ শনাক্তকরণ চালু</string>
+    <string name="control_proximity_title">প্রোক্সিমিটি সেন্সর</string>
+    <string name="proximity_near">কানের কাছে (ইয়ারপিস মোড)</string>
+    <string name="proximity_far">দূরে (স্পিকার মোড)</string>
+    <string name="proximity_unavailable">এই ডিভাইসে প্রোক্সিমিটি সেন্সর পাওয়া যায়নি</string>
+
+    <!-- Permissions -->
+    <string name="perm_title">প্রয়োজনীয় অনুমতি দিন</string>
+    <string name="perm_desc">কল রিসিভ শনাক্ত করে স্বয়ংক্রিয়ভাবে স্পিকার পরিচালনা করতে ফোন স্টেট অনুমতি প্রয়োজন।</string>
+    <string name="perm_grant_button">অনুমতি দিন</string>
+    <string name="perm_granted_badge">ফোন অনুমতি সক্রিয়</string>
+    <string name="perm_notif_hint">নোটিফিকেশন অনুমতি দিলে নোটিফিকেশন থেকেই ইয়ারপিস/স্পিকার বদলাতে পারবেন।</string>
+    <string name="perm_notif_button">নোটিফিকেশন চালু করুন</string>
+
+    <!-- Speaker Test -->
+    <string name="test_section_title">সরাসরি স্টেরিও স্পিকার টেস্ট</string>
+    <string name="test_section_desc">নিচের বাটনে ট্যাপ করে উপরের, নিচের এবং দুই স্পিকার একসাথে পরীক্ষা করুন।</string>
+    <string name="test_top_btn">উপরের স্পিকার</string>
+    <string name="test_bottom_btn">নিচের স্পিকার</string>
+    <string name="test_both_btn">দুইটি একসাথে</string>
+    <string name="test_stop_btn">টেস্ট বন্ধ করুন</string>
+    <string name="test_playing_top">উপরের চ্যানেল বাজছে…</string>
+    <string name="test_playing_bottom">নিচের চ্যানেল বাজছে…</string>
+    <string name="test_playing_both">দুই স্পিকারে স্টেরিও টোন বাজছে…</string>
+    <string name="test_tone_hint">টোন ধরন</string>
+    <string name="test_tone_chime">সুরেলা চাইম</string>
+    <string name="test_tone_voice">ভয়েস ফ্রিকোয়েন্সি</string>
+    <string name="test_tone_sweep">স্টেরিও সুইপ</string>
+
+    <!-- Speaker Cleaner -->
+    <string name="cleaner_title">পানি ও ধুলা স্পিকার ক্লিনার</string>
+    <string name="cleaner_desc">জমে থাকা পানি ও ধুলা বের করতে ১৬৫–২২০ হার্জ পালস ও হালকা ভাইব্রেশন চালায়।</string>
+    <string name="cleaner_start">ক্লিনিং শুরু করুন (১৫ সে.)</string>
+    <string name="cleaner_stop">ক্লিনিং বন্ধ করুন</string>
+    <string name="cleaner_running">পরিষ্কার চলছে… ফোনের স্পিকার নিচের দিকে রাখুন</string>
+    <string name="cleaner_done">পরিষ্কার সম্পন্ন! উপরে স্পিকার টেস্ট করে দেখুন।</string>
+    <string name="cleaner_vibrate_label">হালকা ভাইব্রেশন পালস যোগ করুন</string>
+
+    <!-- Stats -->
+    <string name="stats_title">কল স্পিকার ব্যবহারের পরিসংখ্যান</string>
+    <string name="stats_calls_count">পরিচালিত কল</string>
+    <string name="stats_earpiece_share">ইয়ারপিস</string>
+    <string name="stats_speaker_share">স্পিকার</string>
+    <string name="stats_external_share">হেডসেট/BT</string>
+    <string name="stats_empty">অটো মনিটরিং চালু রেখে একটি কল শেষ হলে এখানে ইয়ারপিস ও স্পিকারের সময় দেখাবে।</string>
+    <string name="stats_reset">রিসেট</string>
+    <string name="stats_duration_fmt">%1$d মি. %2$d সে.</string>
+    <string name="stats_duration_sec">%1$d সে.</string>
+
+    <!-- Diagnostics -->
+    <string name="diag_section_title">ডিভাইস অডিও হার্ডওয়্যার</string>
+    <string name="diag_refresh">রিফ্রেশ</string>
+    <string name="diag_earpiece">উপরের ইয়ারপিস</string>
+    <string name="diag_speaker">নিচের লাউডস্পিকার</string>
+    <string name="diag_bluetooth">ব্লুটুথ অডিও</string>
+    <string name="diag_wired">তারযুক্ত হেডসেট</string>
+    <string name="diag_available">উপলব্ধ</string>
+    <string name="diag_connected">সংযুক্ত</string>
+    <string name="diag_not_connected">সংযুক্ত নেই</string>
+    <string name="diag_missing">নেই</string>
+    <string name="diag_active_route">বর্তমান সক্রিয় আউটপুট</string>
+
+    <!-- History -->
+    <string name="history_section_title">সাম্প্রতিক কল রাউটিং লগ</string>
+    <string name="history_clear">মুছে ফেলুন</string>
+    <string name="history_empty_title">এখনো কোনো কল লগ নেই</string>
+    <string name="history_empty_desc">অটো মনিটরিং চালু থাকলে প্রতিটি কল রিসিভের রাউটিং তথ্য এখানে সংরক্ষিত হবে।</string>
+
+    <!-- Info card -->
+    <string name="info_title">কীভাবে দুই স্পিকার স্বাভাবিকভাবে কাজ করে?</string>
+    <string name="info_body">অ্যান্ড্রয়েড সিস্টেম সাধারণত কল চলাকালীন একসাথে একটি আউটপুট (ইয়ারপিস বা স্পিকারফোন) ব্যবহার করে। “স্মার্ট অটো” মোডে ফোন কানে রাখলে উপরের ইয়ারপিস এবং কান থেকে সরালেই নিচের স্পিকার স্বয়ংক্রিয়ভাবে চালু হয়। ফ্লিপ-টু-স্পিকার, ব্লুটুথ অটো-রিফ্রেশ ও নোটিফিকেশন বাটনের মাধ্যমে প্রতিটা কল আরও সহজ হয়।</string>
+
+    <!-- Foreground notification & Quick Settings -->
+    <string name="notif_channel_name">কল স্পিকার মনিটরিং</string>
+    <string name="notif_channel_desc">কল রিসিভ হলে স্পিকার রাউটিং সক্রিয় রাখার ও দ্রুত নিয়ন্ত্রণের নোটিফিকেশন</string>
+    <string name="notif_title_active">দ্বৈত স্পিকার সক্রিয়</string>
+    <string name="notif_text_waiting">কল রিসিভ হলে স্বয়ংক্রিয়ভাবে স্পিকার কাজ করবে</string>
+    <string name="notif_text_in_call">কল চালু: %1$s</string>
+    <string name="notif_action_earpiece">ইয়ারপিস</string>
+    <string name="notif_action_speaker">স্পিকার</string>
+    <string name="notif_action_stop">বন্ধ করুন</string>
+    <string name="qs_tile_label">দ্বৈত স্পিকার</string>
+    <string name="qs_tile_on">সক্রিয়</string>
+    <string name="qs_tile_off">বন্ধ</string>
+
+    <!-- Theme & Quiet Hours & Safety -->
+    <string name="theme_section_title">অ্যাপ থিম</string>
+    <string name="theme_system">সিস্টেম</string>
+    <string name="theme_dark">ডার্ক</string>
+    <string name="theme_light">লাইট</string>
+    <string name="quiet_hours_title">কোয়াইট আওয়ার (রাতে অটো ইয়ারপিস)</string>
+    <string name="quiet_hours_desc">নির্ধারিত সময়ে কল এলে লাউডস্পিকার বন্ধ রেখে ইয়ারপিস চালু করবে</string>
+    <string name="quiet_hours_active_badge">কোয়াইট আওয়ার এখন সক্রিয়</string>
+    <string name="quiet_start_label">শুরু</string>
+    <string name="quiet_end_label">শেষ</string>
+    <string name="control_haptic_switch_title">স্পিকার বদলালে হালকা ভাইব্রেশন</string>
+    <string name="control_haptic_switch_desc">ইয়ারপিস ও স্পিকার পরিবর্তনে ছোট ফিডব্যাক ভাইব্রেশন দেবে</string>
+    <string name="control_keep_screen_title">স্পিকারে কল চললে স্ক্রিন চালু রাখুন</string>
+    <string name="control_keep_screen_desc">অ্যাপ খোলা রেখে স্পিকারফোনে কথা বললে ডিসপ্লে বন্ধ হবে না</string>
+    <string name="control_earpiece_limit_title">ইয়ারপিস সর্বোচ্চ ভলিউম সুরক্ষা সীমা</string>
+    <string name="control_earpiece_limit_desc">কানের সুরক্ষায় ইয়ারপিস ভলিউম এই সীমার ওপরে যাবে না</string>
+
+    <!-- Stereo Balance & Voice Clarity Boost -->
+    <string name="test_balance_title">বাম / ডান স্টেরিও ব্যালেন্স</string>
+    <string name="test_balance_top">উপর</string>
+    <string name="test_balance_center">সমান</string>
+    <string name="test_balance_bottom">নিচ</string>
+    <string name="test_boost_title">ভয়েস ক্লিয়ারিটি বুস্ট টেস্ট</string>
+    <string name="test_boost_desc">কল ছাড়াই পরিষ্কার ও জোরালো সাউন্ডের পার্থক্য শুনুন (0–12 dB)</string>
+
+    <!-- Widget & Launcher Shortcuts -->
+    <string name="widget_toggle_on">চালু</string>
+    <string name="widget_toggle_off">বন্ধ</string>
+    <string name="shortcut_test_short">স্পিকার টেস্ট</string>
+    <string name="shortcut_test_long">স্টেরিও স্পিকার টেস্ট খুলুন</string>
+    <string name="shortcut_cleaner_short">ক্লিনার</string>
+    <string name="shortcut_cleaner_long">স্পিকার পানি ও ধুলা ক্লিনার খুলুন</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_speaker_visualizer">উপরের ও নিচের স্পিকারের সরাসরি অবস্থা</string>
+    <string name="cd_refresh_devices">অডিও ডিভাইস পুনরায় স্ক্যান করুন</string>
+    <string name="cd_clear_history">কল লগ মুছে ফেলুন</string>
+    <string name="cd_toggle_info">বিস্তারিত তথ্য দেখুন বা লুকান</string>
+    <string name="cd_volume_icon">কল ভলিউম</string>
+    <string name="cd_language_switch">অ্যাপের ভাষা পরিবর্তন করুন</string>
+</resources>

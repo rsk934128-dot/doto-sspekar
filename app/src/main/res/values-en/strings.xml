@@ -1,0 +1,171 @@
+<resources>
+    <string name="app_name">Dual Speaker</string>
+    <string name="app_tagline">Smart call speaker routing</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Control</string>
+    <string name="nav_test">Test &amp; Diagnostics</string>
+
+    <!-- Status / Call states -->
+    <string name="status_service_active">Auto monitor on</string>
+    <string name="status_service_paused">Auto monitor off</string>
+    <string name="status_call_idle">No call (ready)</string>
+    <string name="status_call_ringing">Incoming call</string>
+    <string name="status_call_active">Call active</string>
+    <string name="status_top_earpiece">Top earpiece</string>
+    <string name="status_bottom_speaker">Bottom speaker</string>
+    <string name="status_both_active">Both speakers ready</string>
+
+    <!-- Routing modes -->
+    <string name="mode_section_title">Call routing mode</string>
+    <string name="mode_smart_title">Smart Auto (Proximity)</string>
+    <string name="mode_smart_desc">Near ear uses earpiece, away switches to bottom speaker smoothly</string>
+    <string name="mode_speaker_title">Auto Loudspeaker</string>
+    <string name="mode_speaker_desc">Switches to loudspeaker automatically when a call is answered</string>
+    <string name="mode_earpiece_title">Normal Earpiece</string>
+    <string name="mode_earpiece_desc">Keeps voice calls clear and natural on the top earpiece</string>
+    <string name="mode_standby_title">Manual Mode</string>
+    <string name="mode_standby_desc">Monitors calls without changing speaker routing automatically</string>
+
+    <!-- Controls -->
+    <string name="control_master_on">Turn Off</string>
+    <string name="control_master_off">Turn On</string>
+    <string name="control_volume_title">Separate call volume presets</string>
+    <string name="control_earpiece_volume">Earpiece volume</string>
+    <string name="control_speaker_volume">Speaker volume</string>
+    <string name="control_proximity_delay_title">Proximity switch delay</string>
+    <string name="control_proximity_delay_desc">Prevents accidental switching when your hand passes the sensor</string>
+    <string name="control_auto_restore_title">Restore audio after call</string>
+    <string name="control_auto_restore_desc">Returns speaker and volume back to previous settings when call ends</string>
+    <string name="control_headset_respect_title">Prioritize headset / Bluetooth</string>
+    <string name="control_headset_respect_desc">Never force loudspeaker when Bluetooth or wired headphones connect</string>
+    <string name="control_boost_on_answer_title">Apply volume preset on answer</string>
+    <string name="control_boost_on_answer_desc">Sets the matching earpiece or speaker volume when switching</string>
+    <string name="control_flip_speaker_title">Flip face-down for speaker</string>
+    <string name="control_flip_speaker_desc">Place the phone screen-down during a call to switch to loudspeaker</string>
+    <string name="control_auto_route_badge">Live device detection active</string>
+    <string name="control_proximity_title">Proximity sensor</string>
+    <string name="proximity_near">Near ear (earpiece mode)</string>
+    <string name="proximity_far">Away (speaker mode)</string>
+    <string name="proximity_unavailable">No proximity sensor detected on this device</string>
+
+    <!-- Permissions -->
+    <string name="perm_title">Grant required permission</string>
+    <string name="perm_desc">Phone state permission is needed to detect answered calls and manage speakers automatically.</string>
+    <string name="perm_grant_button">Allow</string>
+    <string name="perm_granted_badge">Phone permission active</string>
+    <string name="perm_notif_hint">Notification permission lets you switch earpiece or speaker right from the shade.</string>
+    <string name="perm_notif_button">Enable Notifications</string>
+
+    <!-- Speaker Test -->
+    <string name="test_section_title">Live stereo speaker test</string>
+    <string name="test_section_desc">Test top earpiece, bottom speaker, and both channels together in real time.</string>
+    <string name="test_top_btn">Top Speaker</string>
+    <string name="test_bottom_btn">Bottom Speaker</string>
+    <string name="test_both_btn">Both Together</string>
+    <string name="test_stop_btn">Stop Test</string>
+    <string name="test_playing_top">Playing top channel…</string>
+    <string name="test_playing_bottom">Playing bottom channel…</string>
+    <string name="test_playing_both">Playing both speakers in stereo…</string>
+    <string name="test_tone_hint">Tone preset</string>
+    <string name="test_tone_chime">Warm Chime</string>
+    <string name="test_tone_voice">Voice Band</string>
+    <string name="test_tone_sweep">Stereo Sweep</string>
+
+    <!-- Speaker Cleaner -->
+    <string name="cleaner_title">Water &amp; dust speaker cleaner</string>
+    <string name="cleaner_desc">Plays a 165–220 Hz ejection pulse with gentle vibration to help clear moisture and dust.</string>
+    <string name="cleaner_start">Start Cleaning (15s)</string>
+    <string name="cleaner_stop">Stop Cleaning</string>
+    <string name="cleaner_running">Cleaning speakers… keep phone face-down</string>
+    <string name="cleaner_done">Cleaning complete! Test your speakers above.</string>
+    <string name="cleaner_vibrate_label">Use gentle vibration pulse</string>
+
+    <!-- Stats -->
+    <string name="stats_title">Call speaker usage stats</string>
+    <string name="stats_calls_count">Calls managed</string>
+    <string name="stats_earpiece_share">Earpiece</string>
+    <string name="stats_speaker_share">Speaker</string>
+    <string name="stats_external_share">Headset/BT</string>
+    <string name="stats_empty">Complete a monitored call to see your earpiece vs speaker time breakdown.</string>
+    <string name="stats_reset">Reset</string>
+    <string name="stats_duration_fmt">%1$dm %2$ds</string>
+    <string name="stats_duration_sec">%1$ds</string>
+
+    <!-- Diagnostics -->
+    <string name="diag_section_title">Device audio hardware</string>
+    <string name="diag_refresh">Refresh</string>
+    <string name="diag_earpiece">Top earpiece</string>
+    <string name="diag_speaker">Bottom loudspeaker</string>
+    <string name="diag_bluetooth">Bluetooth audio</string>
+    <string name="diag_wired">Wired headset</string>
+    <string name="diag_available">Available</string>
+    <string name="diag_connected">Connected</string>
+    <string name="diag_not_connected">Not connected</string>
+    <string name="diag_missing">Unavailable</string>
+    <string name="diag_active_route">Active output</string>
+
+    <!-- History -->
+    <string name="history_section_title">Recent call routing log</string>
+    <string name="history_clear">Clear</string>
+    <string name="history_empty_title">No call logs yet</string>
+    <string name="history_empty_desc">Routing changes from monitored calls will appear here automatically.</string>
+
+    <!-- Info card -->
+    <string name="info_title">How both speakers work naturally</string>
+    <string name="info_body">Android normally routes cellular calls to one output at a time (earpiece or speakerphone). In Smart Auto mode, bringing the phone to your ear uses the earpiece and pulling it away switches to the bottom speaker automatically. Flip-to-speaker, headset auto-refresh, and notification quick actions keep both speakers effortless during every call.</string>
+
+    <!-- Foreground notification & Quick Settings -->
+    <string name="notif_channel_name">Call speaker monitor</string>
+    <string name="notif_channel_desc">Shows active speaker routing and quick controls during phone calls</string>
+    <string name="notif_title_active">Dual Speaker active</string>
+    <string name="notif_text_waiting">Ready to route speakers when you answer a call</string>
+    <string name="notif_text_in_call">Active call: %1$s</string>
+    <string name="notif_action_earpiece">Earpiece</string>
+    <string name="notif_action_speaker">Speaker</string>
+    <string name="notif_action_stop">Stop</string>
+    <string name="qs_tile_label">Dual Speaker</string>
+    <string name="qs_tile_on">Active</string>
+    <string name="qs_tile_off">Paused</string>
+
+    <!-- Theme & Quiet Hours & Safety -->
+    <string name="theme_section_title">App theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="quiet_hours_title">Quiet hours (auto earpiece)</string>
+    <string name="quiet_hours_desc">Keeps incoming calls on earpiece instead of loudspeaker during set hours</string>
+    <string name="quiet_hours_active_badge">Quiet hours active now</string>
+    <string name="quiet_start_label">Start</string>
+    <string name="quiet_end_label">End</string>
+    <string name="control_haptic_switch_title">Haptic feedback on switch</string>
+    <string name="control_haptic_switch_desc">Short gentle vibration whenever earpiece or speaker switches</string>
+    <string name="control_keep_screen_title">Keep screen on in speaker call</string>
+    <string name="control_keep_screen_desc">Prevents display timeout while the app is open on loudspeaker</string>
+    <string name="control_earpiece_limit_title">Earpiece max volume safety cap</string>
+    <string name="control_earpiece_limit_desc">Limits earpiece call volume to help protect your hearing</string>
+
+    <!-- Stereo Balance & Voice Clarity Boost -->
+    <string name="test_balance_title">Left / Right stereo balance</string>
+    <string name="test_balance_top">Top</string>
+    <string name="test_balance_center">Center</string>
+    <string name="test_balance_bottom">Bottom</string>
+    <string name="test_boost_title">Voice clarity boost test</string>
+    <string name="test_boost_desc">Preview real loudness enhancement without making a call (0–12 dB)</string>
+
+    <!-- Widget & Launcher Shortcuts -->
+    <string name="widget_toggle_on">ON</string>
+    <string name="widget_toggle_off">OFF</string>
+    <string name="shortcut_test_short">Speaker Test</string>
+    <string name="shortcut_test_long">Open stereo speaker test</string>
+    <string name="shortcut_cleaner_short">Cleaner</string>
+    <string name="shortcut_cleaner_long">Open water and dust cleaner</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_speaker_visualizer">Live top and bottom speaker indicator</string>
+    <string name="cd_refresh_devices">Refresh audio device list</string>
+    <string name="cd_clear_history">Clear call routing history</string>
+    <string name="cd_toggle_info">Show or hide detailed info</string>
+    <string name="cd_volume_icon">Call volume</string>
+    <string name="cd_language_switch">Switch app language</string>
+</resources>

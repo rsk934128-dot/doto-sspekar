@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_stat_speaker"
+        android:shortcutId="open_speaker_test"
+        android:shortcutLongLabel="@string/shortcut_test_long"
+        android:shortcutShortLabel="@string/shortcut_test_short">
+        <intent
+            android:action="com.example.action.OPEN_TEST"
+            android:targetClass="com.example.MainActivity"
+            android:targetPackage="com.aistudio.dualspeaker.kvrnmx" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_stat_speaker"
+        android:shortcutId="open_speaker_cleaner"
+        android:shortcutLongLabel="@string/shortcut_cleaner_long"
+        android:shortcutShortLabel="@string/shortcut_cleaner_short">
+        <intent
+            android:action="com.example.action.OPEN_CLEANER"
+            android:targetClass="com.example.MainActivity"
+            android:targetPackage="com.aistudio.dualspeaker.kvrnmx" />
+    </shortcut>
+</shortcuts>
