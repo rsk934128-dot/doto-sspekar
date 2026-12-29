@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -69,9 +68,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -81,17 +77,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.audio.StereoWaveformState
 import com.example.data.CallRoutingLogEntry
 import com.example.data.CallUsageStats
 import com.example.data.RoutingMode
 import com.example.data.TestChannel
 import com.example.data.TonePreset
 import com.example.ui.DualSpeakerUiState
+import com.example.ui.components.AppAudioShareCard
+import com.example.ui.components.AudioWaveformVisualizer
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
-import kotlin.math.sin
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -102,9 +100,12 @@ fun TestDiagnosticsScreen(
   onClarityBoostChange: (Int) -> Unit,
   onToggleChannel: (TestChannel) -> Unit,
   onStopTest: () -> Unit,
+  onAllowBackgroundShareChange: (Boolean) -> Unit,
+  onExportStereoAudio: (String) -> Unit,
   onToggleCleaner: () -> Unit,
   onCleanerVibrationChange: (Boolean) -> Unit,
   onRefreshHardware: () -> Unit,
+  onReleaseAudioRoute: () -> Unit,
   onClearLogs: () -> Unit,
   onResetStats: () -> Unit,
   modifier: Modifier = Modifier
@@ -137,7 +138,7 @@ fun TestDiagnosticsScreen(
       item {
         StereoTestCard(
           activeChannel = uiState.activeTestChannel,
-          amplitude = uiState.testAmplitude,
+          waveformState = uiState.stereoWaveform,
           selectedPreset = uiState.selectedTonePreset,
           stereoBalance = uiState.stereoBalance,
           clarityBoostDb = uiState.clarityBoostDb,
@@ -146,6 +147,16 @@ fun TestDiagnosticsScreen(
           onClarityBoostChange = onClarityBoostChange,
           onToggleChannel = onToggleChannel,
           onStopTest = onStopTest
+        )
+      }
+
+      // App Audio Sharing & Recording Capture Card
+      item {
+        AppAudioShareCard(
+          allowBackgroundShare = uiState.preferences.allowBackgroundAudioShare,
+          isExporting = uiState.isExportingAudio,
+          onAllowBackgroundShareChange = onAllowBackgroundShareChange,
+          onExportAndShare = onExportStereoAudio
         )
       }
 
@@ -174,7 +185,8 @@ fun TestDiagnosticsScreen(
       item {
         HardwareDiagnosticsCard(
           uiState = uiState,
-          onRefresh = onRefreshHardware
+          onRefresh = onRefreshHardware,
+          onReleaseAudioRoute = onReleaseAudioRoute
         )
       }
 
@@ -242,7 +254,7 @@ fun TestDiagnosticsScreen(
 @Composable
 private fun StereoTestCard(
   activeChannel: TestChannel,
-  amplitude: Float,
+  waveformState: StereoWaveformState,
   selectedPreset: TonePreset,
   stereoBalance: Float,
   clarityBoostDb: Int,
@@ -312,10 +324,11 @@ private fun StereoTestCard(
         }
       }
 
-      WaveformMeterBar(
-        amplitude = amplitude,
+      AudioWaveformVisualizer(
+        waveformState = waveformState,
         activeChannel = activeChannel,
-        modifier = Modifier.fillMaxWidth().height(54.dp)
+        clarityBoostDb = clarityBoostDb,
+        modifier = Modifier.fillMaxWidth().height(150.dp)
       )
 
       FlowRow(
@@ -882,62 +895,10 @@ private fun ChannelTestButton(
 }
 
 @Composable
-private fun WaveformMeterBar(
-  amplitude: Float,
-  activeChannel: TestChannel,
-  modifier: Modifier = Modifier
-) {
-  val smoothAmp by
-    animateFloatAsState(
-      targetValue = if (activeChannel != TestChannel.NONE) amplitude.coerceIn(0.1f, 1f) else 0.08f,
-      animationSpec = spring(dampingRatio = 0.6f, stiffness = 420f),
-      label = "meter_amp"
-    )
-  val activeColor = MaterialTheme.colorScheme.secondary
-  val idleColor = MaterialTheme.colorScheme.outlineVariant
-
-  Surface(
-    modifier = modifier,
-    shape = MaterialTheme.shapes.medium,
-    color = MaterialTheme.colorScheme.surfaceContainerLowest,
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-  ) {
-    Canvas(modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp)) {
-      val bars = 24
-      val gap = size.width / bars
-      val barW = (gap * 0.56f).coerceAtLeast(3.dp.toPx())
-      val cy = size.height / 2f
-
-      for (i in 0 until bars) {
-        val leftWeight =
-          when (activeChannel) {
-            TestChannel.TOP_LEFT -> if (i < bars / 2) 1f else 0.14f
-            TestChannel.BOTTOM_RIGHT -> if (i >= bars / 2) 1f else 0.14f
-            TestChannel.BOTH_STEREO -> 1f
-            TestChannel.NONE -> 0.16f
-          }
-        val shape = 0.45f + 0.55f * abs(sin(i * 0.68f + smoothAmp * 6.5f))
-        val h = (size.height * shape * smoothAmp * leftWeight).coerceIn(4.dp.toPx(), size.height)
-        val x = i * gap + (gap - barW) / 2f
-        val barColor =
-          if (activeChannel != TestChannel.NONE && leftWeight > 0.5f) activeColor
-          else idleColor
-
-        drawRoundRect(
-          color = barColor,
-          topLeft = Offset(x, cy - h / 2f),
-          size = Size(barW, h),
-          cornerRadius = CornerRadius(barW, barW)
-        )
-      }
-    }
-  }
-}
-
-@Composable
 private fun HardwareDiagnosticsCard(
   uiState: DualSpeakerUiState,
-  onRefresh: () -> Unit
+  onRefresh: () -> Unit,
+  onReleaseAudioRoute: () -> Unit
 ) {
   val hw = uiState.hardwareInfo
   val availStr = stringResource(R.string.diag_available)
@@ -1026,6 +987,51 @@ private fun HardwareDiagnosticsCard(
             color = MaterialTheme.colorScheme.primary
           )
         }
+      }
+
+      Spacer(modifier = Modifier.height(8.dp))
+
+      Surface(
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+        modifier = Modifier.fillMaxWidth()
+      ) {
+        Row(
+          modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+          verticalAlignment = Alignment.CenterVertically
+        ) {
+          Icon(
+            imageVector = Icons.Rounded.CheckCircle,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(16.dp)
+          )
+          Text(
+            text = stringResource(R.string.diag_recording_ready),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onPrimaryContainer
+          )
+        }
+      }
+
+      Spacer(modifier = Modifier.height(10.dp))
+
+      FilledTonalButton(
+        onClick = onReleaseAudioRoute,
+        modifier = Modifier.fillMaxWidth().height(48.dp).testTag("reset_audio_route_button"),
+        shape = MaterialTheme.shapes.medium
+      ) {
+        Icon(
+          imageVector = Icons.Outlined.Refresh,
+          contentDescription = null,
+          modifier = Modifier.size(18.dp)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+          text = stringResource(R.string.diag_reset_route),
+          style = MaterialTheme.typography.labelLarge
+        )
       }
     }
   }

@@ -99,10 +99,10 @@ class CallAudioController(context: Context) {
         AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> return ActiveOutput.SPEAKER
         AudioDeviceInfo.TYPE_BUILTIN_EARPIECE -> return ActiveOutput.EARPIECE
       }
-    } else {
-      @Suppress("DEPRECATION")
-      if (audioManager.isSpeakerphoneOn) return ActiveOutput.SPEAKER
     }
+    @Suppress("DEPRECATION")
+    if (audioManager.isSpeakerphoneOn) return ActiveOutput.SPEAKER
+
     return when {
       hasBluetooth -> ActiveOutput.BLUETOOTH
       hasWiredHeadset -> ActiveOutput.WIRED_HEADSET
@@ -142,15 +142,21 @@ class CallAudioController(context: Context) {
     captureStateBeforeCall()
 
     val hw = inspectHardware()
-    if (forcedOutput == null && respectHeadset && (hw.hasBluetooth || hw.hasWiredHeadset)) {
-      val external = if (hw.hasBluetooth) ActiveOutput.BLUETOOTH else ActiveOutput.WIRED_HEADSET
+    val hasCallBluetooth = hasCallCapableBluetooth()
+    if (forcedOutput == null && respectHeadset && (hasCallBluetooth || hw.hasWiredHeadset)) {
+      // Release any built-in speaker/earpiece lock so Bluetooth/headset and recording apps work smoothly.
+      if (isCommunicationOverrideActive()) {
+        clearCommunicationOverride()
+      }
+      val external = if (hasCallBluetooth) ActiveOutput.BLUETOOTH else ActiveOutput.WIRED_HEADSET
+      AppAudioRuntime.setLastSpeakerCommandBlocked(false)
       AppAudioRuntime.setActiveOutput(external)
       return external
     }
 
     val desired =
       forcedOutput
-        ?: if (quietHoursActive && mode != RoutingMode.MANUAL_STANDBY) {
+        ?: if (quietHoursActive && mode == RoutingMode.SMART_PROXIMITY) {
           ActiveOutput.EARPIECE
         } else {
           when (mode) {
@@ -163,76 +169,148 @@ class CallAudioController(context: Context) {
           }
         }
 
+    var actualOutput = desired
     when (desired) {
       ActiveOutput.SPEAKER -> {
-        setSpeakerphone(true)
+        val alreadySpeaker = isSpeakerActive()
+        val switched = if (alreadySpeaker && forcedOutput == null) true else setSpeakerphone(true)
         if (adjustVolume) setVoiceCallVolumePercent(speakerVolumePercent)
+        AppAudioRuntime.setLastSpeakerCommandBlocked(!switched)
+        actualOutput = if (switched) ActiveOutput.SPEAKER else hw.currentOutput
       }
       ActiveOutput.EARPIECE -> {
-        setSpeakerphone(false)
+        val alreadyEarpiece = !isSpeakerActive() && !hasCallBluetooth && !hw.hasWiredHeadset
+        val switched = if (alreadyEarpiece && forcedOutput == null) true else setSpeakerphone(false)
         if (adjustVolume) {
           val safeVol = earpieceVolumePercent.coerceAtMost(earpieceMaxLimitPercent.coerceIn(50, 100))
           setVoiceCallVolumePercent(safeVol)
         }
+        AppAudioRuntime.setLastSpeakerCommandBlocked(!switched)
+        actualOutput = if (switched) ActiveOutput.EARPIECE else hw.currentOutput
       }
-      else -> Unit
+      else -> {
+        AppAudioRuntime.setLastSpeakerCommandBlocked(false)
+      }
     }
 
-    AppAudioRuntime.setActiveOutput(desired)
-    return desired
+    AppAudioRuntime.setActiveOutput(actualOutput)
+    return actualOutput
+  }
+
+  private fun hasCallCapableBluetooth(): Boolean {
+    val outputs = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+    return outputs.any {
+      it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+        (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+          (it.type == AudioDeviceInfo.TYPE_BLE_HEADSET ||
+            it.type == AudioDeviceInfo.TYPE_BLE_SPEAKER))
+    }
   }
 
   fun restoreAfterCall(autoRestore: Boolean) {
     if (autoRestore) {
-      savedSpeakerphone?.let { previous ->
-        setSpeakerphone(previous)
-      } ?: clearCommunicationOverride()
+      // Never lock communicationDevice to earpiece after a call — always release override cleanly
+      // so other apps (recorders, camera, VoIP, media) get unrestricted speakers and microphone.
+      if (savedSpeakerphone == true) {
+        setSpeakerphone(true)
+      } else {
+        clearCommunicationOverride()
+      }
       savedCallVolume?.let { prevVol ->
         runCatching {
           audioManager.setStreamVolume(AudioManager.STREAM_VOICE_CALL, prevVol, 0)
         }
       }
+    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      // Always clear stale API 31+ communication device override so external apps can record normally.
+      clearCommunicationOverride()
     }
     savedSpeakerphone = null
     savedCallVolume = null
+    AppAudioRuntime.setLastSpeakerCommandBlocked(false)
     AppAudioRuntime.setActiveOutput(ActiveOutput.BOTH_READY)
+  }
+
+  fun releaseAudioRoute() {
+    clearCommunicationOverride()
+    savedSpeakerphone = null
+    savedCallVolume = null
+    AppAudioRuntime.setLastSpeakerCommandBlocked(false)
+    if (AppAudioRuntime.callPhase.value != com.example.data.CallPhase.ACTIVE) {
+      AppAudioRuntime.setActiveOutput(ActiveOutput.BOTH_READY)
+    }
   }
 
   fun setSpeakerphone(enable: Boolean): Boolean {
     return runCatching {
+      var applied = false
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        val targetType =
-          if (enable) AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
-          else AudioDeviceInfo.TYPE_BUILTIN_EARPIECE
-        val device = audioManager.availableCommunicationDevices.firstOrNull { it.type == targetType }
-        if (device != null) {
-          audioManager.setCommunicationDevice(device)
+        if (enable) {
+          val speakerDevice =
+            audioManager.availableCommunicationDevices.firstOrNull {
+              it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
+            }
+          if (speakerDevice != null) {
+            // Do not immediately stack legacy isSpeakerphoneOn on top of a successful async
+            // setCommunicationDevice call — doing so can cause HAL conflicts on Android 12-16.
+            applied = audioManager.setCommunicationDevice(speakerDevice)
+          }
+          if (!applied) {
+            @Suppress("DEPRECATION")
+            audioManager.isSpeakerphoneOn = true
+            applied = isSpeakerActive()
+          }
         } else {
-          audioManager.clearCommunicationDevice()
-          false
+          val earpieceDevice =
+            audioManager.availableCommunicationDevices.firstOrNull {
+              it.type == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE
+            }
+          if (earpieceDevice != null) {
+            applied = audioManager.setCommunicationDevice(earpieceDevice)
+          } else {
+            audioManager.clearCommunicationDevice()
+            applied = true
+          }
+          if (!applied) {
+            @Suppress("DEPRECATION")
+            audioManager.isSpeakerphoneOn = false
+            applied = !isSpeakerActive()
+          }
         }
       } else {
         @Suppress("DEPRECATION")
         audioManager.isSpeakerphoneOn = enable
-        true
+        @Suppress("DEPRECATION")
+        applied = audioManager.isSpeakerphoneOn == enable
       }
+      applied
     }.getOrDefault(false)
+  }
+
+  private fun isCommunicationOverrideActive(): Boolean {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      if (audioManager.communicationDevice != null) return true
+    }
+    @Suppress("DEPRECATION")
+    return audioManager.isSpeakerphoneOn
   }
 
   private fun clearCommunicationOverride() {
     runCatching {
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         audioManager.clearCommunicationDevice()
-      } else {
-        @Suppress("DEPRECATION")
-        audioManager.isSpeakerphoneOn = false
       }
+      @Suppress("DEPRECATION")
+      audioManager.isSpeakerphoneOn = false
     }
   }
 
   private fun isSpeakerActive(): Boolean {
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-      audioManager.communicationDevice?.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
+      val commIsSpeaker =
+        audioManager.communicationDevice?.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
+      @Suppress("DEPRECATION")
+      commIsSpeaker || audioManager.isSpeakerphoneOn
     } else {
       @Suppress("DEPRECATION")
       audioManager.isSpeakerphoneOn

@@ -60,6 +60,7 @@ class CallAudioMonitorService : Service() {
   private var callSpeakerMs: Long = 0L
   private var callExternalMs: Long = 0L
   private var proximityDebounceJob: Job? = null
+  private var initialRouteRetryJob: Job? = null
 
   private var callCallbackApi31: TelephonyCallback? = null
   @Suppress("DEPRECATION")
@@ -147,12 +148,15 @@ class CallAudioMonitorService : Service() {
 
   override fun onDestroy() {
     proximityDebounceJob?.cancel()
+    initialRouteRetryJob?.cancel()
     unregisterTelephony()
     proximityMonitor.stop()
     orientationMonitor.stop()
     audioController.unregisterDeviceCallback()
     if (currentCallPhase == CallPhase.ACTIVE) {
       audioController.restoreAfterCall(latestPrefs.autoRestoreAfterCall)
+    } else {
+      audioController.releaseAudioRoute()
     }
     AppAudioRuntime.setCallPhase(CallPhase.IDLE)
     AppAudioRuntime.setServiceRunning(false)
@@ -256,9 +260,23 @@ class CallAudioMonitorService : Service() {
           }
         }
         applyActiveCallRouting(logEvent = true)
+        // Re-apply after Telecom finishes transitioning RINGTONE -> IN_CALL
+        initialRouteRetryJob?.cancel()
+        initialRouteRetryJob =
+          serviceScope.launch {
+            delay(550L)
+            if (currentCallPhase == CallPhase.ACTIVE && latestPrefs.autoMonitorEnabled) {
+              applyActiveCallRouting(logEvent = false)
+            }
+            delay(750L)
+            if (currentCallPhase == CallPhase.ACTIVE && latestPrefs.autoMonitorEnabled) {
+              applyActiveCallRouting(logEvent = false)
+            }
+          }
       }
       CallPhase.IDLE -> {
         proximityDebounceJob?.cancel()
+        initialRouteRetryJob?.cancel()
         proximityMonitor.stop()
         orientationMonitor.stop()
         if (previousPhase == CallPhase.ACTIVE) {
@@ -332,7 +350,11 @@ class CallAudioMonitorService : Service() {
         forcedOutput = forcedOutput
       )
 
-    if (previousOutput != null && previousOutput != appliedOutput && latestPrefs.hapticOnSwitchEnabled) {
+    if (previousOutput != null &&
+      previousOutput != appliedOutput &&
+      !AppAudioRuntime.lastSpeakerCommandBlocked.value &&
+      latestPrefs.hapticOnSwitchEnabled
+    ) {
       triggerSwitchHaptic()
     }
 

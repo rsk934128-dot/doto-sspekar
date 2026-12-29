@@ -71,6 +71,20 @@
     <string name="test_tone_chime">Warm Chime</string>
     <string name="test_tone_voice">Voice Band</string>
     <string name="test_tone_sweep">Stereo Sweep</string>
+    <string name="waveform_channel_top">TOP · L</string>
+    <string name="waveform_channel_bottom">BOT · R</string>
+    <string name="waveform_live">LIVE</string>
+    <string name="waveform_standby">READY</string>
+
+    <!-- Recording & App Audio Share -->
+    <string name="audio_share_title">App audio sharing &amp; recording</string>
+    <string name="audio_share_badge">Stereo 44.1kHz · Capture open</string>
+    <string name="audio_share_bg_title">Keep playing when switching apps</string>
+    <string name="audio_share_bg_desc">Lets screen recorders and voice recorders capture both speakers seamlessly</string>
+    <string name="audio_share_export_btn">Share Stereo Audio (WAV)</string>
+    <string name="audio_share_exporting">Generating stereo WAV…</string>
+    <string name="audio_share_chooser">Choose recording or audio app</string>
+    <string name="audio_share_call_note">Note: Other apps can capture both speakers live or import the exported stereo WAV directly. For regular cellular phone calls, Android itself restricts third-party call audio capture for privacy.</string>
 
     <!-- Speaker Cleaner -->
     <string name="cleaner_title">Water &amp; dust speaker cleaner</string>
@@ -104,6 +118,8 @@
     <string name="diag_not_connected">Not connected</string>
     <string name="diag_missing">Unavailable</string>
     <string name="diag_active_route">Active output</string>
+    <string name="diag_recording_ready">Audio route is open for recording apps</string>
+    <string name="diag_reset_route">Reset Audio Route</string>
 
     <!-- History -->
     <string name="history_section_title">Recent call routing log</string>
@@ -168,4 +184,5 @@
     <string name="cd_toggle_info">Show or hide detailed info</string>
     <string name="cd_volume_icon">Call volume</string>
     <string name="cd_language_switch">Switch app language</string>
+    <string name="cd_waveform_visualizer">Dual-channel animated audio waveform visualizer</string>
 </resources>

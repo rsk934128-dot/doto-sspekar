@@ -38,6 +38,7 @@ class SpeakerPreferencesRepository(private val context: Context) {
     val RESPECT_HEADSET = booleanPreferencesKey("respect_headset_or_bluetooth")
     val ADJUST_VOLUME_ON_ANSWER = booleanPreferencesKey("adjust_volume_on_answer")
     val CLEANER_VIBRATION = booleanPreferencesKey("cleaner_vibration_enabled")
+    val ALLOW_BG_AUDIO_SHARE = booleanPreferencesKey("allow_background_audio_share")
     val ROUTING_LOGS = stringPreferencesKey("routing_logs_serialized")
     val STATS_CALLS_COUNT = intPreferencesKey("stats_calls_count")
     val STATS_EARPIECE_SEC = longPreferencesKey("stats_earpiece_sec")
@@ -67,6 +68,7 @@ class SpeakerPreferencesRepository(private val context: Context) {
         respectHeadsetOrBluetooth = prefs[Keys.RESPECT_HEADSET] ?: true,
         adjustVolumeOnAnswer = prefs[Keys.ADJUST_VOLUME_ON_ANSWER] ?: true,
         cleanerVibrationEnabled = prefs[Keys.CLEANER_VIBRATION] ?: true,
+        allowBackgroundAudioShare = prefs[Keys.ALLOW_BG_AUDIO_SHARE] ?: true,
         routingLogs = decodeLogs(prefs[Keys.ROUTING_LOGS].orEmpty()),
         usageStats =
           CallUsageStats(
@@ -148,6 +150,10 @@ class SpeakerPreferencesRepository(private val context: Context) {
 
   suspend fun setCleanerVibrationEnabled(enabled: Boolean) {
     context.speakerDataStore.edit { it[Keys.CLEANER_VIBRATION] = enabled }
+  }
+
+  suspend fun setAllowBackgroundAudioShare(enabled: Boolean) {
+    context.speakerDataStore.edit { it[Keys.ALLOW_BG_AUDIO_SHARE] = enabled }
   }
 
   suspend fun recordCallSummary(

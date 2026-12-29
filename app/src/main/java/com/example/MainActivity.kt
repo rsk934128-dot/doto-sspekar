@@ -369,9 +369,12 @@ private fun AppNavHost(
         onClarityBoostChange = vm::setClarityBoostDb,
         onToggleChannel = vm::toggleTestChannel,
         onStopTest = vm::stopTest,
+        onAllowBackgroundShareChange = vm::setAllowBackgroundAudioShare,
+        onExportStereoAudio = vm::exportAndShareStereoAudio,
         onToggleCleaner = vm::toggleCleaner,
         onCleanerVibrationChange = vm::setCleanerVibration,
         onRefreshHardware = vm::refreshHardware,
+        onReleaseAudioRoute = vm::releaseAudioRoute,
         onClearLogs = vm::clearLogs,
         onResetStats = vm::resetUsageStats
       )

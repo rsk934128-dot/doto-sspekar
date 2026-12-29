@@ -15,7 +15,9 @@ import com.example.audio.CallAudioMonitorService
 import com.example.audio.DualSpeakerTileService
 import com.example.audio.ProximityMonitor
 import com.example.audio.SpeakerCleanerEngine
+import com.example.audio.StereoAudioExporter
 import com.example.audio.StereoSpeakerTester
+import com.example.audio.StereoWaveformState
 import com.example.data.ActiveOutput
 import com.example.data.AppLanguage
 import com.example.data.AudioHardwareInfo
@@ -48,13 +50,15 @@ data class DualSpeakerUiState(
   val hasNotificationPermission: Boolean = true,
   val activeTestChannel: TestChannel = TestChannel.NONE,
   val testAmplitude: Float = 0f,
+  val stereoWaveform: StereoWaveformState = StereoWaveformState(),
   val selectedTonePreset: TonePreset = TonePreset.CHIME,
   val stereoBalance: Float = 0f,
   val clarityBoostDb: Int = 0,
   val isCleaning: Boolean = false,
   val cleanerProgress: Float = 0f,
   val cleanerRemainingSeconds: Int = SpeakerCleanerEngine.CLEAN_DURATION_SECONDS,
-  val cleanerCompleted: Boolean = false
+  val cleanerCompleted: Boolean = false,
+  val isExportingAudio: Boolean = false
 )
 
 class DualSpeakerViewModel(application: Application) : AndroidViewModel(application) {
@@ -62,13 +66,14 @@ class DualSpeakerViewModel(application: Application) : AndroidViewModel(applicat
   private val repository = SpeakerPreferencesRepository(context)
   private val audioController = CallAudioController(context)
   private val proximityMonitor = ProximityMonitor(context)
-  private val speakerTester = StereoSpeakerTester(viewModelScope)
+  private val speakerTester = StereoSpeakerTester(context, viewModelScope)
   private val cleanerEngine = SpeakerCleanerEngine(context, viewModelScope)
 
   private val hardwareInfoFlow = MutableStateFlow(audioController.inspectHardware())
   private val hasPhonePermissionFlow = MutableStateFlow(checkPhonePermission())
   private val hasNotifPermissionFlow = MutableStateFlow(checkNotificationPermission())
   private val tonePresetFlow = MutableStateFlow(TonePreset.CHIME)
+  private val isExportingAudioFlow = MutableStateFlow(false)
 
   val uiState: StateFlow<DualSpeakerUiState> =
     combine(
@@ -88,7 +93,9 @@ class DualSpeakerViewModel(application: Application) : AndroidViewModel(applicat
         cleanerEngine.isRunning,
         cleanerEngine.progress,
         cleanerEngine.remainingSeconds,
-        cleanerEngine.completedOnce
+        cleanerEngine.completedOnce,
+        speakerTester.waveformState,
+        isExportingAudioFlow
       ) { values ->
         DualSpeakerUiState(
           preferences = values[0] as SpeakerPreferences,
@@ -107,7 +114,9 @@ class DualSpeakerViewModel(application: Application) : AndroidViewModel(applicat
           isCleaning = values[13] as Boolean,
           cleanerProgress = values[14] as Float,
           cleanerRemainingSeconds = values[15] as Int,
-          cleanerCompleted = values[16] as Boolean
+          cleanerCompleted = values[16] as Boolean,
+          stereoWaveform = values[17] as StereoWaveformState,
+          isExportingAudio = values[18] as Boolean
         )
       }
       .stateIn(
@@ -124,8 +133,17 @@ class DualSpeakerViewModel(application: Application) : AndroidViewModel(applicat
   init {
     viewModelScope.launch {
       repository.preferences.collect { prefs ->
+        speakerTester.setCoexistWithRecorders(prefs.allowBackgroundAudioShare)
         if (prefs.autoMonitorEnabled && checkPhonePermission() && !AppAudioRuntime.isServiceRunning.value) {
           CallAudioMonitorService.start(context)
+        }
+      }
+    }
+    viewModelScope.launch {
+      AppAudioRuntime.callPhase.collect { phase ->
+        if (phase != CallPhase.IDLE) {
+          speakerTester.stopTest()
+          cleanerEngine.stop()
         }
       }
     }
@@ -141,8 +159,11 @@ class DualSpeakerViewModel(application: Application) : AndroidViewModel(applicat
   fun onForegroundStop() {
     proximityMonitor.stop()
     audioController.unregisterDeviceCallback()
-    speakerTester.stopTest()
-    cleanerEngine.stop()
+    // Keep dual-speaker test stream playing when switching to a recorder/screen-capture app if enabled.
+    if (!uiState.value.preferences.allowBackgroundAudioShare) {
+      speakerTester.stopTest()
+      cleanerEngine.stop()
+    }
   }
 
   fun refreshPermissions() {
@@ -156,6 +177,13 @@ class DualSpeakerViewModel(application: Application) : AndroidViewModel(applicat
 
   fun refreshHardware() {
     hardwareInfoFlow.value = audioController.inspectHardware()
+  }
+
+  fun releaseAudioRoute() {
+    speakerTester.stopTest()
+    cleanerEngine.stop()
+    audioController.releaseAudioRoute()
+    refreshHardware()
   }
 
   fun setAppLanguage(language: AppLanguage) {
@@ -293,6 +321,32 @@ class DualSpeakerViewModel(application: Application) : AndroidViewModel(applicat
 
   fun setCleanerVibration(enabled: Boolean) {
     viewModelScope.launch { repository.setCleanerVibrationEnabled(enabled) }
+  }
+
+  fun setAllowBackgroundAudioShare(enabled: Boolean) {
+    speakerTester.setCoexistWithRecorders(enabled)
+    viewModelScope.launch { repository.setAllowBackgroundAudioShare(enabled) }
+  }
+
+  fun exportAndShareStereoAudio(chooserTitle: String) {
+    if (isExportingAudioFlow.value) return
+    viewModelScope.launch {
+      isExportingAudioFlow.value = true
+      try {
+        val result =
+          StereoAudioExporter.exportStereoWav(
+            context = context,
+            preset = tonePresetFlow.value,
+            stereoBalance = speakerTester.stereoBalance.value,
+            clarityBoostDb = speakerTester.clarityBoostDb.value
+          )
+        result.onSuccess { wavFile ->
+          StereoAudioExporter.launchShareIntent(context, wavFile, chooserTitle)
+        }
+      } finally {
+        isExportingAudioFlow.value = false
+      }
+    }
   }
 
   fun selectTonePreset(preset: TonePreset) {

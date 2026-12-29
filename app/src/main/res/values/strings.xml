@@ -71,6 +71,20 @@
     <string name="test_tone_chime">সুরেলা চাইম</string>
     <string name="test_tone_voice">ভয়েস ফ্রিকোয়েন্সি</string>
     <string name="test_tone_sweep">স্টেরিও সুইপ</string>
+    <string name="waveform_channel_top">উপর · L</string>
+    <string name="waveform_channel_bottom">নিচ · R</string>
+    <string name="waveform_live">লাইভ</string>
+    <string name="waveform_standby">প্রস্তুত</string>
+
+    <!-- Recording & App Audio Share -->
+    <string name="audio_share_title">অন্যান্য অ্যাপে সাউন্ড শেয়ার ও রেকর্ডিং</string>
+    <string name="audio_share_badge">স্টেরিও ৪৪.১kHz · ক্যাপচার খোলা</string>
+    <string name="audio_share_bg_title">অ্যাপ বদলালেও দুই স্পিকারের সাউন্ড চালু রাখুন</string>
+    <string name="audio_share_bg_desc">স্ক্রিন রেকর্ডার বা ভয়েস রেকর্ডারে গিয়ে দুই স্পিকারের অডিও সহজেই রেকর্ড করতে পারবেন</string>
+    <string name="audio_share_export_btn">স্টেরিও অডিও শেয়ার করুন (WAV)</string>
+    <string name="audio_share_exporting">স্টেরিও WAV তৈরি হচ্ছে…</string>
+    <string name="audio_share_chooser">রেকর্ডিং বা অডিও অ্যাপ নির্বাচন করুন</string>
+    <string name="audio_share_call_note">বিঃদ্রঃ: অ্যাপের দুই স্পিকারের সাউন্ড অন্য অ্যাপ সরাসরি ক্যাপচার বা WAV হিসেবে নিতে পারবে। সাধারণ ফোন কলের অডিও নিরাপত্তা নীতি অনুযায়ী অ্যান্ড্রয়েড নিজেই তৃতীয় পক্ষের অ্যাপে রেকর্ড সীমাবদ্ধ রাখে।</string>
 
     <!-- Speaker Cleaner -->
     <string name="cleaner_title">পানি ও ধুলা স্পিকার ক্লিনার</string>
@@ -104,6 +118,8 @@
     <string name="diag_not_connected">সংযুক্ত নেই</string>
     <string name="diag_missing">নেই</string>
     <string name="diag_active_route">বর্তমান সক্রিয় আউটপুট</string>
+    <string name="diag_recording_ready">রেকর্ডিং ও অন্যান্য অ্যাপের জন্য অডিও খোলা আছে</string>
+    <string name="diag_reset_route">অডিও রুট স্বাভাবিক করুন</string>
 
     <!-- History -->
     <string name="history_section_title">সাম্প্রতিক কল রাউটিং লগ</string>
@@ -168,4 +184,5 @@
     <string name="cd_toggle_info">বিস্তারিত তথ্য দেখুন বা লুকান</string>
     <string name="cd_volume_icon">কল ভলিউম</string>
     <string name="cd_language_switch">অ্যাপের ভাষা পরিবর্তন করুন</string>
+    <string name="cd_waveform_visualizer">দ্বৈত চ্যানেল অডিও ওয়েভফর্ম ভিজ্যুয়ালাইজার</string>
 </resources>

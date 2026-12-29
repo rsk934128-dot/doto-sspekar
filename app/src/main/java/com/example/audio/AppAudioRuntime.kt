@@ -20,12 +20,18 @@ object AppAudioRuntime {
   private val _proximityState = MutableStateFlow(ProximityState.UNKNOWN)
   val proximityState: StateFlow<ProximityState> = _proximityState.asStateFlow()
 
+  private val _lastSpeakerCommandBlocked = MutableStateFlow(false)
+  val lastSpeakerCommandBlocked: StateFlow<Boolean> = _lastSpeakerCommandBlocked.asStateFlow()
+
   fun setServiceRunning(running: Boolean) {
     _isServiceRunning.value = running
   }
 
   fun setCallPhase(phase: CallPhase) {
     _callPhase.value = phase
+    if (phase == CallPhase.IDLE) {
+      _lastSpeakerCommandBlocked.value = false
+    }
   }
 
   fun setActiveOutput(output: ActiveOutput) {
@@ -34,5 +40,9 @@ object AppAudioRuntime {
 
   fun setProximityState(state: ProximityState) {
     _proximityState.value = state
+  }
+
+  fun setLastSpeakerCommandBlocked(blocked: Boolean) {
+    _lastSpeakerCommandBlocked.value = blocked
   }
 }

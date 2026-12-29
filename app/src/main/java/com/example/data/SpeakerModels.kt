@@ -116,6 +116,7 @@ data class SpeakerPreferences(
   val respectHeadsetOrBluetooth: Boolean = true,
   val adjustVolumeOnAnswer: Boolean = true,
   val cleanerVibrationEnabled: Boolean = true,
+  val allowBackgroundAudioShare: Boolean = true,
   val routingLogs: List<CallRoutingLogEntry> = emptyList(),
   val usageStats: CallUsageStats = CallUsageStats()
 )
